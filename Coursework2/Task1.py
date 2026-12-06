@@ -12,6 +12,7 @@ def root(n):
     return [[(i+j) % n for j in range(n)] for i in range(n)]
 
 def randomSolution(puzzle, n):
+    
     # Generates random solution for n x n square leaving the given entries in place
     solution = []
     for i in range(n):
@@ -27,7 +28,23 @@ def randomSolution(puzzle, n):
                 solved_row.append(rand_order.pop()) # Fills blanks with randomly ordered unused numbers in row i
 
         solution.append(solved_row)
+    
     return solution
+
+def costFunc(solution, n):
+    
+    total_cost = 0
+    
+    for j in range(n):
+        # Create set of values present in column j
+        column = {solution[i][j] for i in range(n)} 
+        
+        # Increases cost for every missing value
+        for value in range(n):
+            if value not in column:
+                total_cost += 1             
+
+    return total_cost
 
 
 # Main Program: Ask the user to specify the input file.
@@ -58,10 +75,13 @@ if numberOfGivens == 0:
     root = root(n)
     print("Zero entries given. Root solution for", n, "x", n, "Latin Square:")
     printSquare(root)
+    print("Cost: 0")
 # Prints random solution if givens are present
 else:
     print("Random solution for", n, "x", n, "Latin Square:")
     solution = randomSolution(puzzle, n)
     printSquare(solution)
+    print("Cost:", costFunc(solution, n))
+
 
 
