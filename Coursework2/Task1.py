@@ -1,44 +1,47 @@
 import random
 
 def printSquare(X):
-    #Prints the contents of a Latin square to the screen in a neat way
+    # Prints n x n square row by row
     for i in range(n):
         for j in range(n):
             print(X[i][j], end="\t")
         print(end="\n")
                       
 def root(n):
+    # Generates root solution for n x n square
     return [[(i+j) % n for j in range(n)] for i in range(n)]
 
 def randomSolution(puzzle, n):
+    # Generates random solution for n x n square leaving the given entries in place
     solution = []
     for i in range(n):
-        used = {item for item in puzzle[i] if item != -1}
-        unused = [item for item in range(n) if item not in used]
-        rand_order = random.sample(unused, len(unused))
+        used = {item for item in puzzle[i] if item != -1} # Identifies givens in row i
+        unused = [item for item in range(n) if item not in used] # Identifies unused numbers in row i
+        rand_order = random.sample(unused, len(unused)) # Randomly orders the unused numbers in row i
 
         solved_row = []
         for j in range(n):
             if puzzle[i][j] != -1:
-                solved_row.append(puzzle[i][j])
+                solved_row.append(puzzle[i][j]) # Preserves givens in row i
             else:
-                solved_row.append(rand_order.pop())
+                solved_row.append(rand_order.pop()) # Fills blanks with randomly ordered unused numbers in row i
 
         solution.append(solved_row)
     return solution
 
-# Main Program: Ask the user to specify the input file.
-filename = input("Enter problem file name >> ")
 
-# Now read the input file line by line
+# Main Program: Ask the user to specify the input file.
+
+filename = input("Enter problem file name >> ") # Prompts user for problem file name
+
 numberOfGivens = 0
 n = 0
 
 with open(filename, "r") as f:
-    # Read the first line of the file to get the value for n
+    # Read the first line of the file to get dimension n of the square
     line = f.readline().split()
     n = int(line[0])
-    # Now define the n x n array to hold the puzzle and read the rest of the file
+    # Define the n x n array of -1 to hold the puzzle and read the rest of the file
     puzzle = [[-1 for j in range(n)] for i in range(n)]
     for i in range(n):
         line = f.readline().split()
@@ -47,15 +50,18 @@ with open(filename, "r") as f:
             if puzzle[i][j] != -1:
                 numberOfGivens += 1
 
-        
-            
+           
 print(filename, "has been read in correctly.")
 
+# Prints root solution if no givens
 if numberOfGivens == 0:
     root = root(n)
     print("Zero entries given. Root solution for", n, "x", n, "Latin Square:")
     printSquare(root)
+# Prints random solution if givens are present
 else:
     print("Random solution for", n, "x", n, "Latin Square:")
     solution = randomSolution(puzzle, n)
     printSquare(solution)
+
+
