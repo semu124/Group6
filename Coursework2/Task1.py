@@ -83,5 +83,30 @@ else:
     printSquare(solution)
     print("Cost:", costFunc(solution, n))
 
+# Local search
+iteration = int(input("Number of itration: "))
+costs = [cost(solution, n)]
+for i in range(iteration):
+    row_number = random.randrange(n)
+    position = []
+    for j in range(n):
+        if puzzle[row_number][j] == -1:
+            position.append(j)
 
+    old_cost = cost(solution, n)
+    if len(position) >= 2:
+        a, b = random.sample(position, 2)
+        # swap the two numbers selected 
+        solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
+        new_cost = cost(solution, n)
+        # check if the cost has been improved
+        if new_cost <= old_cost:
+            old_cost = new_cost
+        else:
+            solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
+    costs.append(cost(solution, n))
+
+printSquare(solution)
+print("Final cost: ", cost(solution, n))
+print("Cost history: ", costs)    
 
