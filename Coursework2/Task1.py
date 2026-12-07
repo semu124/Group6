@@ -1,4 +1,5 @@
 import random
+import sys
 
 def printSquare(X):
     # Prints n x n square row by row
@@ -31,7 +32,7 @@ def randomSolution(puzzle, n):
     
     return solution
 
-def costFunc(solution, n):
+def cost(solution, n):
     
     total_cost = 0
     
@@ -76,16 +77,26 @@ if numberOfGivens == 0:
     print("Zero entries given. Root solution for", n, "x", n, "Latin Square:")
     printSquare(root)
     print("Cost: 0")
+    sys.exit()   # Halts program for zero given entries
+
+
 # Prints random solution if givens are present
-else:
-    print("Random solution for", n, "x", n, "Latin Square:")
-    solution = randomSolution(puzzle, n)
-    printSquare(solution)
-    print("Cost:", costFunc(solution, n))
+
+print("Random solution for", n, "x", n, "Latin Square:")
+solution = randomSolution(puzzle, n)
+printSquare(solution)
+initial_cost = cost(solution, n)
+print("Cost:", initial_cost)
+
+
+if initial_cost == 0:
+    sys.exit()  # Halts program if randomly generated solution is correct.
 
 # Local search
-iteration = int(input("Number of itration: "))
-costs = [cost(solution, n)]
+iteration = int(input("Iteration Limit: "))
+cost_history = [cost(solution, n)]
+
+
 for i in range(iteration):
     row_number = random.randrange(n)
     position = []
@@ -94,6 +105,7 @@ for i in range(iteration):
             position.append(j)
 
     old_cost = cost(solution, n)
+
     if len(position) >= 2:
         a, b = random.sample(position, 2)
         # swap the two numbers selected 
@@ -104,9 +116,13 @@ for i in range(iteration):
             old_cost = new_cost
         else:
             solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
-    costs.append(cost(solution, n))
+    cost_history.append(cost(solution, n))
+
+    if old_cost == 0:
+        break
+    
 
 printSquare(solution)
 print("Final cost: ", cost(solution, n))
-print("Cost history: ", costs)    
-
+print("Cost history: ", cost_history)
+print("Required iterations for success: ", len(cost_history))
