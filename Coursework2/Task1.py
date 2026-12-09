@@ -1,5 +1,6 @@
 import random
 import sys
+import matplotlib.pyplot as plt
 
 def printSquare(X):
     # Prints n x n square row by row
@@ -47,7 +48,6 @@ def cost(solution, n):
 
     return total_cost
 
-
 # Main Program: Ask the user to specify the input file.
 
 filename = input("Enter problem file name >> ") # Prompts user for problem file name
@@ -67,7 +67,6 @@ with open(filename, "r") as f:
             puzzle[i][j] = int(line[j])
             if puzzle[i][j] != -1:
                 numberOfGivens += 1
-
            
 print(filename, "has been read in correctly.")
 
@@ -79,7 +78,6 @@ if numberOfGivens == 0:
     print("Cost: 0")
     sys.exit()   # Halts program for zero given entries
 
-
 # Prints random solution if givens are present
 
 print("Random solution for", n, "x", n, "Latin Square:")
@@ -88,7 +86,6 @@ printSquare(solution)
 initial_cost = cost(solution, n)
 print("Cost:", initial_cost)
 
-
 if initial_cost == 0:
     sys.exit()  # Halts program if randomly generated solution is correct.
 
@@ -96,8 +93,7 @@ if initial_cost == 0:
 iteration = int(input("Iteration Limit: "))
 cost_history = [cost(solution, n)]
 
-
-for i in range(iteration):
+for i in range(iteration - 1):
     row_number = random.randrange(n)
     position = []
     for j in range(n):
@@ -121,8 +117,18 @@ for i in range(iteration):
     if old_cost == 0:
         break
     
-
 printSquare(solution)
-print("Final cost: ", cost(solution, n))
-print("Cost history: ", cost_history)
-print("Required iterations for success: ", len(cost_history))
+
+if cost(solution, n) == 0:
+    print("Cost history: ", cost_history)
+    print("Required iterations for success: ", len(cost_history))
+else:
+    print("Cost history: ", cost_history)
+    print("Final cost: ", cost(solution, n))
+    print("Total iterations used: ", len(cost_history))
+
+plt.plot(range(1, len(cost_history) + 1), cost_history)
+plt.xlabel("Number of random swaps")
+plt.ylabel("Cost")
+plt.title("Cost over time")
+plt.show()
