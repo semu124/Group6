@@ -94,7 +94,13 @@ iteration = int(input("Iteration Limit: "))
 cost_history = [cost(solution, n)]
 
 for i in range(iteration - 1):
-    row_number = random.randrange(n)
+        avaliable_rows = []
+    for i in range(n):
+        if puzzle[i].count(-1) >= 2:
+            avaliable_rows.append(i)
+
+    row_number = random.choice(avaliable_rows)
+
     position = []
     for j in range(n):
         if puzzle[row_number][j] == -1:
