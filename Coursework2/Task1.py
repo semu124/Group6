@@ -121,6 +121,7 @@ printSquare(solution)
 
 if cost(solution, n) == 0:
     print("Cost history: ", cost_history)
+    print("Final cost was 0, program was successful")
     print("Required iterations for success: ", len(cost_history))
 else:
     print("Cost history: ", cost_history)
