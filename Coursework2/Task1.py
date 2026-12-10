@@ -94,7 +94,7 @@ iteration = int(input("Iteration Limit: "))
 cost_history = [cost(solution, n)]
 
 for i in range(iteration - 1):
-        avaliable_rows = []
+    avaliable_rows = []
     for i in range(n):
         if puzzle[i].count(-1) >= 2:
             avaliable_rows.append(i)
