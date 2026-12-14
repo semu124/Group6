@@ -73,20 +73,43 @@ with open(filename, "r") as f:
     n = int(line[0])
     # Define the n x n array of -1 to hold the puzzle and read the rest of the file
     puzzle = [[-1 for j in range(n)] for i in range(n)]
+
     for i in range(n):
         line = f.readline().split()
-        for j in range(n):
-            puzzle[i][j] = int(line[j])
-            if puzzle[i][j] != -1:
-                numberOfGivens += 1
+        if len(line) != n:
+            print("Each line must contain exactly n entries.")
+            sys.exit()
+
+        row = [int(x) for x in line]
+        givens = [x for x in row if x != -1]
+
+        if len(givens) != len(set(givens)):
+            print("Error: Repeated given in a row were detected.")
+            sys.exit()
+
+        for x in row:
+            if x != -1 and (x < 0 or x >= n):
+                print("Givens were outside the range.")
+                sys.exit()
+
+        puzzle[i]= row
+        numberOfGivens += len(givens)   
+
+    for j in range(n):
+        column = [puzzle[i][j] for i in range(n)] 
+        givens = [x for x in column if x != -1]
+
+        if len(givens) != len(set(givens)):
+            print("Repeated given in column detected.")
+            sys.exit()   
            
 print(filename, "has been read in correctly.")
 
 # Prints root solution if no givens
 if numberOfGivens == 0:
-    root = root(n)
+    root_solution = root(n)
     print("Zero entries given. Root solution for", n, "x", n, "Latin Square:")
-    printSquare(root)
+    printSquare(root_solution)
     print("Cost: 0")
     sys.exit()   # Halts program for zero given entries
 
@@ -98,20 +121,22 @@ printSquare(solution)
 initial_cost = cost(solution, n)
 print("Cost:", initial_cost)
 
-if initial_cost == 0:
-    sys.exit()  # Halts program if randomly generated solution is correct.
+initial_solution = [row.copy() for row in solution] # So that results for this task are not used for later
 
 # Local search
 iteration = int(input("Iteration Limit: "))
 cost_history = [cost(solution, n)]
 
-for i in range(iteration - 1):
-    avaliable_rows = []
+for i in range(iteration):
+    available_rows = []
     for i in range(n):
         if puzzle[i].count(-1) >= 2:
-            avaliable_rows.append(i)
+            available_rows.append(i)
 
-    row_number = random.choice(avaliable_rows)
+    if len(available_rows) == 0:
+        break
+
+    row_number = random.choice(available_rows)
 
     position = []
     for j in range(n):
@@ -144,8 +169,7 @@ else:
     print("Final cost: ", cost(solution, n))
     print("Total iterations used: ", len(cost_history))
 
-plt.plot(range(1, len(cost_history) + 1), cost_history, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
-plt.axvline(x = len(cost_history), color = "black", linestyle = "--", label = f"Iterations used = {len(cost_history)}")
+plt.plot(range(len(cost_history)), cost_history, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
 plt.xlabel("Number of random swaps", fontsize = 15)
 plt.ylabel("Cost", fontsize = 15)
 plt.title("Cost over time", fontsize = 20)
@@ -157,51 +181,21 @@ plt.show()
 # Main Program 2: Ask the user to specify the input file.
 
 print("\033[1mNow we will solve a partial latin square problem with a more efficient local search\033[0m")
-filename = input("Enter problem file name >> ") # Prompts user for problem file name
+solution = [row.copy() for row in initial_solution]
 
-numberOfGivens = 0
-n = 0
+# Local search 2
+answer = input("Would you like to keep the same iteration limit? Y/N    ")
+if answer == "Y":
+    iteration = iteration
+elif answer == "N":
+    iteration = int(input("Iteration Limit for Task 2: "))
+else:
+    iteration = int(input("Invalid answer, please enter the iteration limit for task 2: "))
 
-with open(filename, "r") as f:
-    # Read the first line of the file to get dimension n of the square
-    line = f.readline().split()
-    n = int(line[0])
-    # Define the n x n array of -1 to hold the puzzle and read the rest of the file
-    puzzle = [[-1 for j in range(n)] for i in range(n)]
-    for i in range(n):
-        line = f.readline().split()
-        for j in range(n):
-            puzzle[i][j] = int(line[j])
-            if puzzle[i][j] != -1:
-                numberOfGivens += 1
-           
-print(filename, "has been read in correctly.")
+cost_history_2 = [cost(solution, n)]
+old_cost = cost_history_2[0]
 
-# Prints root solution if no givens
-if numberOfGivens == 0:
-    root = root(n)
-    print("Zero entries given. Root solution for", n, "x", n, "Latin Square:")
-    printSquare(root)
-    print("Cost: 0")
-    sys.exit()   # Halts program for zero given entries
-
-# Prints random solution if givens are present
-
-print("Random solution for", n, "x", n, "Latin Square:")
-solution = randomSolution(puzzle, n)
-printSquare(solution)
-initial_cost = cost(solution, n)
-print("Cost:", initial_cost)
-
-if initial_cost == 0:
-    sys.exit()  # Halts program if randomly generated solution is correct.
-
-# Local search
-iteration = int(input("Iteration Limit: "))
-cost_history = [cost(solution, n)]
-old_cost = cost_history[0]
-
-for i in range(iteration - 1):
+for i in range(iteration):
 
     swappable_columns = costlyColumns(solution, n) # Identifies the columns that currently have a cost
 
@@ -218,7 +212,7 @@ for i in range(iteration - 1):
     position = [j for j in range(n) if puzzle[row_number][j] == -1]
 
     a = random.choice([j for j in position if j in swappable_columns])
-    b = random.choice([j for j in position if j !=a])
+    b = random.choice([j for j in position if j != a])
 
     solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
     new_cost = cost(solution, n)
@@ -228,7 +222,7 @@ for i in range(iteration - 1):
     else:
         solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
 
-    cost_history.append(old_cost)
+    cost_history_2.append(old_cost)
 
     if old_cost == 0:
         break
@@ -237,13 +231,12 @@ printSquare(solution)
 
 if cost(solution, n) == 0:
     print("Final cost was 0, program was successful.")
-    print("Required iterations for success: ", len(cost_history))
+    print("Required iterations for success: ", len(cost_history_2) - 1)
 else:
     print("Final cost: ", cost(solution, n))
-    print("Total iterations used: ", len(cost_history))
+    print("Total iterations used: ", len(cost_history_2) - 1)
 
 plt.plot(range(1, len(cost_history) + 1), cost_history, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
-plt.axvline(x = len(cost_history), color = "black", linestyle = "--", label = f"Iterations used = {len(cost_history)}")
 plt.xlabel("Number of random swaps", fontsize = 15)
 plt.ylabel("Cost", fontsize = 15)
 plt.title("Cost over time", fontsize = 20)
