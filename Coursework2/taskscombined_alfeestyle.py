@@ -1,12 +1,14 @@
 import random
 import sys
 import matplotlib.pyplot as plt
+import requests
 
 def printSquare(X):
-    # Produces a n x n matrix
-    width = len(str(len(X) - 1))
-    for row in X:
-        print("  ".join(str(x).rjust(width) for x in row))
+    # Prints a matrix with every column lined up, whatever the digit counts
+    cells = [["." if x == -1 else str(x) for x in row] for row in X]
+    width = max(len(c) for row in cells for c in row)
+    for row in cells:
+        print("  ".join(c.rjust(width) for c in row))
                       
 def root(n):
     # Generates root solution for n x n square
@@ -55,6 +57,42 @@ def columnCost(solution, n, j):
 def costlyColumns(solution, n):
     # Identifies the columns that have a cost
     return [j for j in range(n) if columnCost(solution, n, j) > 0]
+
+def get_puzzle():
+    # Fetch the sudoku puzzle from api
+    x = requests.get(
+        "https://sudoku-api.vercel.app/api/dosuku?query="
+        "{newboard(limit:1){grids{value,solution,difficulty},results,message}}"
+    )
+    result = x.json()
+
+    # A is a list of dictionaries, each dictionary contains the value, solution and difficulty
+    A = result["newboard"]["grids"]
+
+    # unsolved_grid grabs the first element of the list
+    unsolved_grid = A[0]["value"]
+
+    # make an empty 9x9 grid filled with -1s
+    n = 9
+    puzzle = []
+    for i in range(n):
+        row = []
+        for j in range(n):
+            row.append(-1)
+        puzzle.append(row)
+
+    # fill puzzle with givens from unsolved_grid
+    numberOfGivens = 0
+    for i in range(n):
+        for j in range(n):
+            if unsolved_grid[i][j] != 0:
+                puzzle[i][j] = unsolved_grid[i][j] - 1
+                numberOfGivens += 1
+
+    print("Input from https://sudoku-api.vercel.app/api/dosuku?query=")
+    printSquare(puzzle)
+
+    return puzzle, n, numberOfGivens
 
 
 
@@ -178,9 +216,160 @@ plt.show()
 
 
 
-# Main Program 2: Ask the user to specify the input file.
+## Program 2a: Optimised Local Search
+# Main Program 2a: Ask the user to specify the input file.
 
 print("\033[1mNow we will solve the same partial latin square problem, with a more efficient local search.\033[0m")
+solution = [row.copy() for row in initial_solution]
+
+# Local search 2
+# The following allows for it to be more user friendly, allowing them to change iteration limit if they want, and also allows for a break between the 2 graphs printing
+answer = input("Would you like to keep the same iteration limit? Y/N    ").upper()
+if answer == "Y":
+    iteration = iteration
+elif answer == "N":
+    iteration = int(input("Iteration Limit for Task 2: "))
+else:
+    iteration = int(input("Invalid Input, desired Iteration Limit for task 2: "))
+
+cost_history_2 = [cost(solution, n)]
+old_cost = cost_history_2[0]
+
+for i in range(iteration):
+
+    swappable_columns = costlyColumns(solution, n) # Identifies the columns that currently have a cost
+
+    avaliable_rows = []
+    for r in range(n):
+        position = [j for j in range(n) if puzzle[r][j] == -1]
+        if len(position) >= 2 and any(j in swappable_columns for j in position):
+            avaliable_rows.append(r)
+
+    if len(avaliable_rows) == 0:
+        break
+
+    row_number = random.choice(avaliable_rows)
+    position = [j for j in range(n) if puzzle[row_number][j] == -1]
+
+    a = random.choice([j for j in position if j in swappable_columns]) # Makes sure the first value considered for a swap is from a column with a cost
+    b = random.choice([j for j in position if j != a])
+
+    solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
+    new_cost = cost(solution, n)
+
+    if new_cost <= old_cost:
+        old_cost = new_cost
+    else:
+        solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
+
+    cost_history_2.append(old_cost)
+
+    if old_cost == 0:
+        break
+    
+printSquare(solution)
+
+if cost(solution, n) == 0:
+    print("Final cost was 0, program was successful.")
+    print("Required iterations for success: ", len(cost_history_2) - 1)
+else:
+    print("Final cost: ", cost(solution, n))
+    print("Total iterations used: ", len(cost_history_2) - 1)
+
+plt.plot(range(len(cost_history_2)), cost_history_2, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
+plt.xlabel("Iterations", fontsize = 15)
+plt.ylabel("Cost", fontsize = 15)
+plt.title("Iterations vs Cost", fontsize = 20)
+plt.legend()
+plt.show()
+
+
+
+## Program 2b: using API input
+# Main Program 1: Uses input from sudoku website.
+
+print("\033[1mThe following will solve an imported partial latin square problem, using a descent algorithm with random swaps.\033[0m")
+
+# Main Program: Load the puzzle directly from the web API
+puzzle, n, numberOfGivens = get_puzzle()
+
+# Prints root solution if no givens
+if numberOfGivens == 0:
+    root_solution = root(n)
+    print("Zero entries given. Root solution for", n, "x", n, "Latin Square:")
+    printSquare(root_solution)
+    print("Cost: 0")
+    sys.exit()   # Halts program for zero given entries
+
+# Prints random solution if givens are present
+
+print("Random solution for", n, "x", n, "Latin Square:")
+solution = randomSolution(puzzle, n)
+printSquare(solution)
+initial_cost = cost(solution, n)
+print("Cost:", initial_cost)
+
+initial_solution = [row.copy() for row in solution] # So that results for this task are not used for later
+
+# Local search
+iteration = int(input("Iteration Limit: "))
+cost_history = [cost(solution, n)]
+
+for i in range(iteration):
+    available_rows = []
+
+    for i in range(n):
+        if puzzle[i].count(-1) >= 2:
+            available_rows.append(i)
+
+    if len(available_rows) == 0:
+        break
+
+    row_number = random.choice(available_rows)
+
+    position = []
+    for j in range(n):
+        if puzzle[row_number][j] == -1:
+            position.append(j)
+
+    old_cost = cost(solution, n)
+
+    if len(position) >= 2:
+        a, b = random.sample(position, 2)
+        # swap the two numbers selected 
+        solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
+        new_cost = cost(solution, n)
+        # check if the cost has been improved
+        if new_cost <= old_cost:
+            old_cost = new_cost
+        else:
+            solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
+    cost_history.append(cost(solution, n))
+
+    if old_cost == 0:
+        break
+    
+printSquare(solution)
+
+if cost(solution, n) == 0:
+    print("Final cost was 0, program was successful.")
+    print("Required iterations for success: ", len(cost_history) - 1)
+else:
+    print("Final cost: ", cost(solution, n))
+    print("Total iterations used: ", len(cost_history) - 1)
+
+plt.plot(range(len(cost_history)), cost_history, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
+plt.xlabel("Iterations", fontsize = 15)
+plt.ylabel("Cost", fontsize = 15)
+plt.title("Iterations vs Cost", fontsize = 20)
+plt.legend()
+plt.show()
+
+
+
+# Main Program 2: Uses input from sudoku website, with optimised local search.
+
+print("\033[1mNow we will solve the same imported partial latin square problem, with a more efficient local search.\033[0m")
 solution = [row.copy() for row in initial_solution]
 
 # Local search 2
