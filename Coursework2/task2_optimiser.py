@@ -3,11 +3,10 @@ import sys
 import matplotlib.pyplot as plt
 
 def printSquare(X):
-    # Prints n x n square row by row
-    for i in range(n):
-        for j in range(n):
-            print(X[i][j], end="\t")
-        print(end="\n")
+    # Produces a n x n matrix
+    width = len(str(len(X) - 1))
+    for row in X:
+        print("  ".join(str(x).rjust(width) for x in row))
                       
 def root(n):
     # Generates root solution for n x n square
@@ -61,7 +60,7 @@ def costlyColumns(solution, n):
 
 # Main Program 1: Ask the user to specify the input file.
 
-print("\033[1mFirst we will solve a partial latin square problem with random swaps.\033[0m")
+print("\033[1mFirst we will solve a partial latin square problem, using a descent algorithm with random swaps.\033[0m")
 filename = input("Enter problem file name >> ") # Prompts user for problem file name
 
 numberOfGivens = 0
@@ -129,6 +128,7 @@ cost_history = [cost(solution, n)]
 
 for i in range(iteration):
     available_rows = []
+
     for i in range(n):
         if puzzle[i].count(-1) >= 2:
             available_rows.append(i)
@@ -164,15 +164,15 @@ printSquare(solution)
 
 if cost(solution, n) == 0:
     print("Final cost was 0, program was successful.")
-    print("Required iterations for success: ", len(cost_history))
+    print("Required iterations for success: ", len(cost_history) - 1)
 else:
     print("Final cost: ", cost(solution, n))
-    print("Total iterations used: ", len(cost_history))
+    print("Total iterations used: ", len(cost_history) - 1)
 
 plt.plot(range(len(cost_history)), cost_history, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
-plt.xlabel("Number of random swaps", fontsize = 15)
+plt.xlabel("Iterations", fontsize = 15)
 plt.ylabel("Cost", fontsize = 15)
-plt.title("Cost over time", fontsize = 20)
+plt.title("Iterations vs Cost", fontsize = 20)
 plt.legend()
 plt.show()
 
@@ -180,17 +180,18 @@ plt.show()
 
 # Main Program 2: Ask the user to specify the input file.
 
-print("\033[1mNow we will solve a partial latin square problem with a more efficient local search\033[0m")
+print("\033[1mNow we will solve the same partial latin square problem, with a more efficient local search.\033[0m")
 solution = [row.copy() for row in initial_solution]
 
 # Local search 2
-answer = input("Would you like to keep the same iteration limit? Y/N    ")
+# The following allows for it to be more user friendly, allowing them to change iteration limit if they want, and also allows for a break between the 2 graphs printing
+answer = input("Would you like to keep the same iteration limit? Y/N    ").upper()
 if answer == "Y":
     iteration = iteration
 elif answer == "N":
     iteration = int(input("Iteration Limit for Task 2: "))
 else:
-    iteration = int(input("Invalid answer, please enter the iteration limit for task 2: "))
+    iteration = int(input("Invalid Input, desired Iteration Limit for task 2: "))
 
 cost_history_2 = [cost(solution, n)]
 old_cost = cost_history_2[0]
@@ -211,7 +212,7 @@ for i in range(iteration):
     row_number = random.choice(avaliable_rows)
     position = [j for j in range(n) if puzzle[row_number][j] == -1]
 
-    a = random.choice([j for j in position if j in swappable_columns])
+    a = random.choice([j for j in position if j in swappable_columns]) # Makes sure the first value considered for a swap is from a column with a cost
     b = random.choice([j for j in position if j != a])
 
     solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
@@ -236,9 +237,9 @@ else:
     print("Final cost: ", cost(solution, n))
     print("Total iterations used: ", len(cost_history_2) - 1)
 
-plt.plot(range(1, len(cost_history) + 1), cost_history, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
-plt.xlabel("Number of random swaps", fontsize = 15)
+plt.plot(range(len(cost_history_2)), cost_history_2, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
+plt.xlabel("Iterations", fontsize = 15)
 plt.ylabel("Cost", fontsize = 15)
-plt.title("Cost over time", fontsize = 20)
+plt.title("Iterations vs Cost", fontsize = 20)
 plt.legend()
 plt.show()
