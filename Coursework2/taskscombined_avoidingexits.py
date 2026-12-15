@@ -16,19 +16,19 @@ def readPuzzle(filename):
             line = f.readline().split()
             if len(line) != n:
                 print("Each line must contain exactly n entries.")
-                return None
+                return
 
             row = [int(x) for x in line]
             givens = [x for x in row if x != -1]
 
             if len(givens) != len(set(givens)):
                 print("Error: Repeated given in a row was detected.")
-                return None
+                return
 
             for x in row:
                 if x != -1 and (x < 0 or x >= n):
                     print("Givens were outside the range.")
-                    return None
+                    return
 
             puzzle[i] = row
             numberOfGivens += len(givens)
@@ -37,7 +37,7 @@ def readPuzzle(filename):
             givens = [puzzle[i][j] for i in range(n) if puzzle[i][j] != -1]
             if len(givens) != len(set(givens)):
                 print("Repeated given in column detected.")
-                return None
+                return
 
     return puzzle, n, numberOfGivens
 
@@ -96,7 +96,7 @@ def costlyColumns(solution, n):
     # Identifies the columns that have a cost
     return [j for j in range(n) if columnCost(solution, n, j) > 0]
 
-def runFileProblem(puzzle, n, numberOfGivens):
+def mainProgram(puzzle, n, numberOfGivens):
     if numberOfGivens == 0:
         root_solution = root(n)
         print("Zero entries given. Root solution for", n, "x", n, "Latin Square:")
@@ -243,12 +243,13 @@ def runFileProblem(puzzle, n, numberOfGivens):
     plt.legend()
     plt.show()
 
-def get_puzzle():
+def getPuzzle():
     # Fetch the sudoku puzzle from api
     x = requests.get(
         "https://sudoku-api.vercel.app/api/dosuku?query="
         "{newboard(limit:1){grids{value,solution,difficulty},results,message}}"
     )
+    x.raise_for_status()
     result = x.json()
 
     # A is a list of dictionaries, each dictionary contains the value, solution and difficulty
@@ -281,18 +282,10 @@ def get_puzzle():
 
 print("\033[1mFirst we will solve a partial latin square problem, using a descent algorithm with random swaps.\033[0m")
 filename = input("Enter problem file name >> ")
-try:
-    result = readPuzzle(filename)
-except FileNotFoundError:
-    print("File not found, moving onto next program.")
-    result = None
 
-if result is not None:
-    puzzle, n, numberOfGivens = result
-    print(filename, "has been read in correctly.")
-    runFileProblem(puzzle, n, numberOfGivens)
-
-
+puzzle, n, numberOfGivens = readPuzzle(filename)
+print(filename, "has been read in correctly.")
+mainProgram(puzzle, n, numberOfGivens)
 
 ## Program 2b: using API input
 # Main Program 1: Uses input from sudoku website.
@@ -300,7 +293,7 @@ if result is not None:
 print("\033[1mThe following will solve an imported partial latin square problem, using both a descent algorithm with random swaps and the optimised local search.\033[0m")
 
 # Main Program: Load the puzzle directly from the web API
-puzzle, n, numberOfGivens = get_puzzle()
+puzzle, n, numberOfGivens = getPuzzle()
 
 # Prints root solution if no givens
 if numberOfGivens == 0:
