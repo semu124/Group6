@@ -152,7 +152,7 @@ if numberOfGivens == 0:
 
 # Prints random solution if givens are present
 
-print("Random solution for", n, "x", n, "Latin Square:")
+print("Random solution for", n, "x", n, "Latin Square using this input:")
 solution = randomSolution(puzzle, n)
 printSquare(solution)
 initial_cost = cost(solution, n)
@@ -163,6 +163,7 @@ initial_solution = [row.copy() for row in solution] # So that results for this t
 # Local search
 iteration = int(input("Iteration Limit: "))
 cost_history = [cost(solution, n)]
+old_cost = cost_history[0]
 
 for i in range(iteration):
     available_rows = []
@@ -180,8 +181,6 @@ for i in range(iteration):
     for j in range(n):
         if puzzle[row_number][j] == -1:
             position.append(j)
-
-    old_cost = cost(solution, n)
 
     if len(position) >= 2:
         a, b = random.sample(position, 2)
@@ -210,7 +209,7 @@ else:
 plt.plot(range(len(cost_history)), cost_history, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
 plt.xlabel("Iterations", fontsize = 15)
 plt.ylabel("Cost", fontsize = 15)
-plt.title("Iterations vs Cost", fontsize = 20)
+plt.title("Iterations vs Cost, using random swaps", fontsize = 18)
 plt.legend()
 plt.show()
 
@@ -232,23 +231,23 @@ elif answer == "N":
 else:
     iteration = int(input("Invalid Input, desired Iteration Limit for task 2: "))
 
-cost_history_2 = [cost(solution, n)]
-old_cost = cost_history_2[0]
+cost_history_1 = [cost(solution, n)]
+old_cost = cost_history_1[0]
 
 for i in range(iteration):
 
     swappable_columns = costlyColumns(solution, n) # Identifies the columns that currently have a cost
 
-    avaliable_rows = []
+    available_rows = []
     for r in range(n):
         position = [j for j in range(n) if puzzle[r][j] == -1]
         if len(position) >= 2 and any(j in swappable_columns for j in position):
-            avaliable_rows.append(r)
+            available_rows.append(r)
 
-    if len(avaliable_rows) == 0:
+    if len(available_rows) == 0:
         break
 
-    row_number = random.choice(avaliable_rows)
+    row_number = random.choice(available_rows)
     position = [j for j in range(n) if puzzle[row_number][j] == -1]
 
     a = random.choice([j for j in position if j in swappable_columns]) # Makes sure the first value considered for a swap is from a column with a cost
@@ -262,7 +261,7 @@ for i in range(iteration):
     else:
         solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
 
-    cost_history_2.append(old_cost)
+    cost_history_1.append(old_cost)
 
     if old_cost == 0:
         break
@@ -271,15 +270,15 @@ printSquare(solution)
 
 if cost(solution, n) == 0:
     print("Final cost was 0, program was successful.")
-    print("Required iterations for success: ", len(cost_history_2) - 1)
+    print("Required iterations for success: ", len(cost_history_1) - 1)
 else:
     print("Final cost: ", cost(solution, n))
-    print("Total iterations used: ", len(cost_history_2) - 1)
+    print("Total iterations used: ", len(cost_history_1) - 1)
 
-plt.plot(range(len(cost_history_2)), cost_history_2, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
+plt.plot(range(len(cost_history_1)), cost_history_1, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
 plt.xlabel("Iterations", fontsize = 15)
 plt.ylabel("Cost", fontsize = 15)
-plt.title("Iterations vs Cost", fontsize = 20)
+plt.title("Iterations vs Cost, using an optimised local search", fontsize = 14.5)
 plt.legend()
 plt.show()
 
@@ -288,7 +287,7 @@ plt.show()
 ## Program 2b: using API input
 # Main Program 1: Uses input from sudoku website.
 
-print("\033[1mThe following will solve an imported partial latin square problem, using a descent algorithm with random swaps.\033[0m")
+print("\033[1mThe following will solve an imported partial latin square problem, using both a descent algorithm with random swaps and the optimised local search.\033[0m")
 
 # Main Program: Load the puzzle directly from the web API
 puzzle, n, numberOfGivens = get_puzzle()
@@ -303,17 +302,18 @@ if numberOfGivens == 0:
 
 # Prints random solution if givens are present
 
-print("Random solution for", n, "x", n, "Latin Square:")
-solution = randomSolution(puzzle, n)
-printSquare(solution)
-initial_cost = cost(solution, n)
+print("Random solution for", n, "x", n, "Latin Square using this input:")
+solution_a = randomSolution(puzzle, n)
+printSquare(solution_a)
+initial_cost = cost(solution_a, n)
 print("Cost:", initial_cost)
 
-initial_solution = [row.copy() for row in solution] # So that results for this task are not used for later
+initial_solution2 = [row.copy() for row in solution_a] # So that results for this task are not used for later
 
 # Local search
 iteration = int(input("Iteration Limit: "))
-cost_history = [cost(solution, n)]
+cost_history2a = [cost(solution_a, n)]
+old_cost = cost_history2a[0]
 
 for i in range(iteration):
     available_rows = []
@@ -332,103 +332,90 @@ for i in range(iteration):
         if puzzle[row_number][j] == -1:
             position.append(j)
 
-    old_cost = cost(solution, n)
+    old_cost = cost(solution_a, n)
 
     if len(position) >= 2:
         a, b = random.sample(position, 2)
         # swap the two numbers selected 
-        solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
-        new_cost = cost(solution, n)
+        solution_a[row_number][a], solution_a[row_number][b] = solution_a[row_number][b], solution_a[row_number][a]
+        new_cost = cost(solution_a, n)
         # check if the cost has been improved
         if new_cost <= old_cost:
             old_cost = new_cost
         else:
-            solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
-    cost_history.append(cost(solution, n))
+            solution_a[row_number][a], solution_a[row_number][b] = solution_a[row_number][b], solution_a[row_number][a]
+    cost_history2a.append(cost(solution_a, n))
 
     if old_cost == 0:
         break
     
-printSquare(solution)
-
-if cost(solution, n) == 0:
-    print("Final cost was 0, program was successful.")
-    print("Required iterations for success: ", len(cost_history) - 1)
-else:
-    print("Final cost: ", cost(solution, n))
-    print("Total iterations used: ", len(cost_history) - 1)
-
-plt.plot(range(len(cost_history)), cost_history, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
-plt.xlabel("Iterations", fontsize = 15)
-plt.ylabel("Cost", fontsize = 15)
-plt.title("Iterations vs Cost", fontsize = 20)
-plt.legend()
-plt.show()
-
 
 
 # Main Program 2: Uses input from sudoku website, with optimised local search.
 
-print("\033[1mNow we will solve the same imported partial latin square problem, with a more efficient local search.\033[0m")
-solution = [row.copy() for row in initial_solution]
+solution_b = [row.copy() for row in initial_solution2]
 
 # Local search 2
-# The following allows for it to be more user friendly, allowing them to change iteration limit if they want, and also allows for a break between the 2 graphs printing
-answer = input("Would you like to keep the same iteration limit? Y/N    ").upper()
-if answer == "Y":
-    iteration = iteration
-elif answer == "N":
-    iteration = int(input("Iteration Limit for Task 2: "))
-else:
-    iteration = int(input("Invalid Input, desired Iteration Limit for task 2: "))
 
-cost_history_2 = [cost(solution, n)]
-old_cost = cost_history_2[0]
+cost_history2b = [cost(solution_b, n)]
+old_cost = cost_history2b[0]
 
 for i in range(iteration):
 
-    swappable_columns = costlyColumns(solution, n) # Identifies the columns that currently have a cost
+    swappable_columns = costlyColumns(solution_b, n) # Identifies the columns that currently have a cost
 
-    avaliable_rows = []
+    available_rows = []
     for r in range(n):
         position = [j for j in range(n) if puzzle[r][j] == -1]
         if len(position) >= 2 and any(j in swappable_columns for j in position):
-            avaliable_rows.append(r)
+            available_rows.append(r)
 
-    if len(avaliable_rows) == 0:
+    if len(available_rows) == 0:
         break
 
-    row_number = random.choice(avaliable_rows)
+    row_number = random.choice(available_rows)
     position = [j for j in range(n) if puzzle[row_number][j] == -1]
 
     a = random.choice([j for j in position if j in swappable_columns]) # Makes sure the first value considered for a swap is from a column with a cost
     b = random.choice([j for j in position if j != a])
 
-    solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
-    new_cost = cost(solution, n)
+    solution_b[row_number][a], solution_b[row_number][b] = solution_b[row_number][b], solution_b[row_number][a]
+    new_cost = cost(solution_b, n)
 
     if new_cost <= old_cost:
         old_cost = new_cost
     else:
-        solution[row_number][a], solution[row_number][b] = solution[row_number][b], solution[row_number][a]
+        solution_b[row_number][a], solution_b[row_number][b] = solution_b[row_number][b], solution_b[row_number][a]
 
-    cost_history_2.append(old_cost)
+    cost_history2b.append(old_cost)
 
     if old_cost == 0:
         break
-    
-printSquare(solution)
 
-if cost(solution, n) == 0:
-    print("Final cost was 0, program was successful.")
-    print("Required iterations for success: ", len(cost_history_2) - 1)
+print("Solution found using random swaps:")
+printSquare(solution_a)
+
+if cost(solution_a, n) == 0:
+    print("Final cost using random swaps was 0, program was successful.")
+    print("Required iterations for success: ", len(cost_history2a) - 1)
 else:
-    print("Final cost: ", cost(solution, n))
-    print("Total iterations used: ", len(cost_history_2) - 1)
+    print("Final cost using random swaps: ", cost(solution_a, n))
+    print("Total iterations used: ", len(cost_history2a) - 1)
 
-plt.plot(range(len(cost_history_2)), cost_history_2, label = f"Initial Cost = {initial_cost}, Final Cost = {cost(solution, n)}")
+print("Solution found using using random swaps:")
+printSquare(solution_b)
+
+if cost(solution_b, n) == 0:
+    print("Final cost using the optimised local search was 0, program was successful.")
+    print("Required iterations for success: ", len(cost_history2b) - 1)
+else:
+    print("Final cost using the optimised local search: ", cost(solution_b, n))
+    print("Total iterations used: ", len(cost_history2b) - 1)
+
+plt.plot(range(len(cost_history2a)), cost_history2a, color = "red", label = f"Random swaps, Final Cost = {cost(solution_a, n)}")
+plt.plot(range(len(cost_history2b)), cost_history2b, color = "black", label = f"Optimised local search, Final Cost = {cost(solution_b, n)}")
 plt.xlabel("Iterations", fontsize = 15)
 plt.ylabel("Cost", fontsize = 15)
-plt.title("Iterations vs Cost", fontsize = 20)
+plt.title("Iterations vs Cost (for imported Sudoku)", fontsize = 18)
 plt.legend()
 plt.show()
