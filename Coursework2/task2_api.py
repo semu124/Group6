@@ -423,13 +423,16 @@ def run_api_input():
     plt.title("Iterations vs Cost", fontsize = 20)
     plt.legend()
     plt.grid(True)
-plt.show()
+    plt.show()
 
-choice = input("Enter F to run the file program, A to run the API progr: ")
+choice = input("Enter F to run the file program, A to run the API program or X to exit: ")
 
 if choice == "F" or choice == "f":
     run_file_input()
 elif choice == "A" or choice == "a":
     run_api_input()
+elif choice == "X" or choice == "x":
+    print("Exiting")
+    sys.exit()
 else:
-    print("Invalid choice. Enter F for file input or A for random puzzle")
+    print("Invalid choice. Enter F for file input or A for random puzzle or X to exit")
