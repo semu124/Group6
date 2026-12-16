@@ -114,19 +114,19 @@ def runFileInput():
         for i in range(n):
             line = f.readline().split()
             if len(line) != n:
-               print("Each line must contain exactly n entries.")
+               print("\033[1mError: Each line must contain exactly n entries.\033[0m")
                sys.exit()
 
             row = [int(x) for x in line]
             givens = [x for x in row if x != -1]
 
             if len(givens) != len(set(givens)):
-              print("Error: Repeated given in a row were detected.")
+              print("\033[1mError: Repeated given in a row were detected.\033[0m")
               sys.exit()
 
             for x in row:
               if x != -1 and (x < 0 or x >= n):
-                print("Givens were outside the range.")
+                print("\033[1mError: Givens were outside the range.\033[0m")
                 sys.exit()
 
             puzzle[i]= row
@@ -422,4 +422,4 @@ if choice == "F":
 elif choice == "A":
     runAPIinput()
 else:
-    print("Invalid choice. Please rerun the program.")
+    print("\033[1mInvalid input. Please rerun the program.\033[0m")
