@@ -151,7 +151,7 @@ def runFileInput():
        sys.exit()   # Halts program for zero given entries
 
     # Prints random solution if givens are present
-
+    print("Number of given entries: ", numberOfGivens)
     print("Random solution for", n, "x", n, "Latin Square:")
     solution = randomSolution(puzzle, n)
     printSquare(solution)
@@ -295,7 +295,7 @@ def runAPIinput():
         print("Cost: 0")
         sys.exit()
     # Prints random solution if givens are present
-
+    print("Number of given entries: ", numberOfGivens)
     print("Random solution for", n, "x", n, "Latin Square:")
     solution_a = randomSolution(puzzle, n)
     printSquare(solution_a)
