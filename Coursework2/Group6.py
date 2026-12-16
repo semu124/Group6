@@ -212,7 +212,7 @@ def runFileInput():
     plt.title("Iterations vs Cost, using random swaps", fontsize = 18)
     plt.legend()
     plt.xticks(range(0, len(cost_history) + 1, max(1, len(cost_history) // 10)))
-    plt.yticks(range(0, max(cost_history) + 1, max(1, max(cost_history)) // 10))
+    plt.yticks(range(0, max(cost_history) + 1, max(1, max(cost_history) // 10)))
     plt.grid(True, alpha = 0.3)
     plt.show()
 
