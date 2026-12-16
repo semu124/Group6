@@ -3,6 +3,7 @@ import sys
 import matplotlib.pyplot as plt
 import requests
 
+
 def printSquare(X):
     # Prints a matrix with every column lined up, whatever the digit counts
     cells = [["." if x == -1 else str(x) for x in row] for row in X]
