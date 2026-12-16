@@ -58,7 +58,7 @@ def costlyColumns(solution, n):
     # Identifies the columns that have a cost
     return [j for j in range(n) if columnCost(solution, n, j) > 0]
 
-def get_puzzle():
+def getPuzzle():
     # Fetch the sudoku puzzle from api
     x = requests.get(
         "https://sudoku-api.vercel.app/api/dosuku?query="
@@ -285,7 +285,7 @@ def runAPIinput():
     print("The following will solve an imported partial latin square problem, using both a descent algorithm with random swaps and the cost-guided local search.")
 
     # Main Program: Load the puzzle directly from the web API
-    puzzle, n, numberOfGivens = get_puzzle()
+    puzzle, n, numberOfGivens = getPuzzle()
 
     # prints root solution if no givens
     if numberOfGivens == 0:
