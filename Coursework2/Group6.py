@@ -211,8 +211,8 @@ def runFileInput():
     plt.ylabel("Cost", fontsize = 15)
     plt.title("Iterations vs Cost, using random swaps", fontsize = 18)
     plt.legend()
-    plt.xticks(range(0, len(cost_history) + 1, 100))
-    plt.yticks(range(0, max(cost_history) + 1, 2))
+    plt.xticks(range(0, len(cost_history) + 1, max(1, len(cost_history) // 10)))
+    plt.yticks(range(0, max(cost_history) + 1, max(1, max(cost_history)) // 10))
     plt.grid(True, alpha = 0.3)
     plt.show()
 
@@ -267,19 +267,22 @@ def runFileInput():
         print("Final cost: ", cost(solution1, n))
         print("Total iterations used: ", len(cost_history_1) - 1)
 
+    x_step = max(1, max(len(cost_history), len(cost_history_1)) // 10)
+    y_step = max(1, max(max(cost_history), max(cost_history_1)) // 10)
+
     plt.plot(range(len(cost_history)), cost_history, color = "red", label = f"Random swaps, Final Cost = {cost(solution, n)}")
     plt.plot(range(len(cost_history_1)), cost_history_1, color = "black", label = f"Cost-guided local search, Final Cost = {cost(solution1, n)}")
     plt.xlabel("Iterations", fontsize = 15)
     plt.ylabel("Cost", fontsize = 15)
     plt.title("Iterations vs Cost, comparing previous two methods", fontsize = 14)
-    plt.xticks(range(0, max(len(cost_history), len(cost_history_1)) + 1, 100))
-    plt.yticks(range(0, max(max(cost_history), max(cost_history_1)) + 1, 2))
+    plt.xticks(range(0, max(len(cost_history), len(cost_history_1)) + 1, x_step))
+    plt.yticks(range(0, max(max(cost_history), max(cost_history_1)) + 1, y_step))
     plt.grid(True, alpha = 0.3)
     plt.legend()
     plt.show()    
 
 def runAPIinput():
-    print("\033[1mThe following will solve an imported partial latin square problem, using both a descent algorithm with random swaps and the cost-guided local search.\033[0m")
+    print("The following will solve an imported partial latin square problem, using both a descent algorithm with random swaps and the cost-guided local search.")
 
     # Main Program: Load the puzzle directly from the web API
     puzzle, n, numberOfGivens = get_puzzle()
@@ -398,14 +401,17 @@ def runAPIinput():
         print("Final cost: ", cost(solution_b, n))
         print("Total iterations used: ", len(cost_history2b) - 1)
 
+    x_step = max(1, max(len(cost_history2a), len(cost_history2b)) // 10)
+    y_step = max(1, max(max(cost_history2a), max(cost_history2b)) // 10)
+
     plt.plot(range(len(cost_history2a)), cost_history2a, color = "blue", label = f"Random Swaps, Final Cost = {cost_history2a[-1]}")
     plt.plot(range(len(cost_history2b)), cost_history2b, color = "orange", label = f"Cost-guided Local Search, Final Cost = {cost_history2b[-1]}")
     plt.xlabel("Iterations", fontsize = 15)
     plt.ylabel("Cost", fontsize = 15)
     plt.title("Iterations vs Cost", fontsize = 20)
     plt.legend()
-    plt.xticks(range(0, max(len(cost_history2a), len(cost_history2b)) + 1, 100))
-    plt.yticks(range(0, max(max(cost_history2a), max(cost_history2b)) + 1, 2))
+    plt.xticks(range(0, max(len(cost_history2a), len(cost_history2b)) + 1, x_step))
+    plt.yticks(range(0, max(max(cost_history2a), max(cost_history2b)) + 1, y_step))
     plt.grid(True, alpha = 0.3)
     plt.show()
 
