@@ -150,7 +150,7 @@ def run_file_input():
        print("Zero entries given. Root solution for", n, "x", n, "Latin Square:")
        printSquare(root_solution)
        print("Cost: 0")
-       sys.exit()   # Halts program for zero given entries
+       return 
 
     # Prints random solution if givens are present
 
@@ -284,7 +284,7 @@ def run_file_input():
     plt.title("Iterations vs Cost", fontsize = 20)
     plt.legend()
     plt.show()
-
+run_file_input()
 
 
 ## Program 2b: using API input
