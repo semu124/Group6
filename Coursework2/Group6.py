@@ -408,7 +408,7 @@ def runAPIinput():
     plt.plot(range(len(cost_history2b)), cost_history2b, color = "orange", label = f"Cost-guided Local Search, Final Cost = {cost_history2b[-1]}")
     plt.xlabel("Iterations", fontsize = 15)
     plt.ylabel("Cost", fontsize = 15)
-    plt.title("Iterations vs Cost", fontsize = 20)
+    plt.title("Iterations vs Cost (for imported Sudoku)", fontsize = 18)
     plt.legend()
     plt.xticks(range(0, max(len(cost_history2a), len(cost_history2b)) + 1, x_step))
     plt.yticks(range(0, max(max(cost_history2a), max(cost_history2b)) + 1, y_step))
