@@ -47,7 +47,7 @@ def printSquare(X):
     width = max(len(c) for row in cells for c in row)
     for row in cells:
         print("  ".join(c.rjust(width) for c in row))
-                      
+
 def root(n):
     # Generates root solution for n x n square
     return [[(i+j) % n for j in range(n)] for i in range(n)]
